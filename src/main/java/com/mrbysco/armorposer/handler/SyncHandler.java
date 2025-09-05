@@ -89,16 +89,14 @@ public class SyncHandler implements PluginMessageListener {
 				double x = movePos.x();
 				double y = movePos.y();
 				double z = movePos.z();
-				if (x != 0 || y != 0 || z != 0)
-					if (ArmorPoserPlugin.isFolia()) {
-						armorStand.teleportAsync(new Location(armorStand.getWorld(), armorStand.getX() + x,
-								armorStand.getY() + y,
-								armorStand.getZ() + z), PlayerTeleportEvent.TeleportCause.PLUGIN);
-					} else {
-						armorStand.teleport(new Location(armorStand.getWorld(), armorStand.getX() + x,
-								armorStand.getY() + y,
-								armorStand.getZ() + z), PlayerTeleportEvent.TeleportCause.PLUGIN);
-					}
+				if (x != 0 || y != 0 || z != 0) {
+                    Location targetLocation = armorStand.getLocation().add(x, y, z);
+
+                    if (ArmorPoserPlugin.isFolia())
+                        armorStand.teleportAsync(targetLocation);
+                    else
+                        armorStand.teleport(targetLocation);
+                }
 			}
 		}
 	}
