@@ -3,6 +3,8 @@ package com.mrbysco.armorposer.handler;
 import com.google.common.io.ByteArrayDataOutput;
 import com.google.common.io.ByteStreams;
 import com.mrbysco.armorposer.ArmorPoserPlugin;
+import com.mrbysco.armorposer.events.PlayerOpenEditEvent;
+import com.mrbysco.armorposer.events.PlayerRenameArmorStandEvent;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -18,6 +20,12 @@ public class EventHandlers implements Listener {
 		Player player = event.getPlayer();
 		Entity entity = event.getRightClicked();
 		if (entity instanceof ArmorStand armorStand && player.isSneaking() && canUseGUI(player)) {
+
+            var openEditEvent = new PlayerOpenEditEvent(player, armorStand);
+            if (!openEditEvent.callEvent()) {
+                return;
+            }
+
 			if (event.getHand() == EquipmentSlot.HAND) {
 				ByteArrayDataOutput lockedOut = ByteStreams.newDataOutput();
 				lockedOut.writeInt(armorStand.getEntityId());

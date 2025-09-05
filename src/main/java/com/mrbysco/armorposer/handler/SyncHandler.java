@@ -1,6 +1,8 @@
 package com.mrbysco.armorposer.handler;
 
 import com.mrbysco.armorposer.ArmorPoserPlugin;
+import com.mrbysco.armorposer.events.PlayerEditArmorStandEvent;
+import com.mrbysco.armorposer.events.PlayerMoveArmorStandEvent;
 import io.netty.buffer.Unpooled;
 import net.minecraft.core.Rotations;
 import net.minecraft.nbt.CompoundTag;
@@ -13,7 +15,6 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 import org.bukkit.util.EulerAngle;
@@ -38,6 +39,12 @@ public class SyncHandler implements PluginMessageListener {
 		CompoundTag tag = byteBuf.readNbt();
 		Entity entity = ArmorPoserPlugin.Plugin.getServer().getEntity(uuid);
 		if (tag != null && entity instanceof ArmorStand armorStand) {
+
+            var event = new PlayerEditArmorStandEvent(player, armorStand, tag);
+            if (!event.callEvent()) {
+                return;
+            }
+
 			if (tag.contains("Invisible"))
 				armorStand.setInvisible(tag.getBooleanOr("Invisible", false));
 			if (tag.contains("NoBasePlate"))
@@ -91,6 +98,11 @@ public class SyncHandler implements PluginMessageListener {
 				double z = movePos.z();
 				if (x != 0 || y != 0 || z != 0) {
                     Location targetLocation = armorStand.getLocation().add(x, y, z);
+
+                    var moveEvent = new PlayerMoveArmorStandEvent(player, armorStand, targetLocation);
+                    if (!moveEvent.callEvent()) {
+                        return;
+                    }
 
                     if (ArmorPoserPlugin.isFolia())
                         armorStand.teleportAsync(targetLocation);

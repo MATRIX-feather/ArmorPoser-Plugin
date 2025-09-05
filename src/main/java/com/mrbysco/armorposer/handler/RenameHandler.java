@@ -1,6 +1,7 @@
 package com.mrbysco.armorposer.handler;
 
 import com.mrbysco.armorposer.ArmorPoserPlugin;
+import com.mrbysco.armorposer.events.PlayerRenameArmorStandEvent;
 import io.netty.buffer.Unpooled;
 import net.kyori.adventure.text.Component;
 import net.minecraft.network.FriendlyByteBuf;
@@ -30,7 +31,17 @@ public class RenameHandler implements PluginMessageListener {
 		UUID uuid = byteBuf.readUUID();
 		String name = byteBuf.readUtf();
 		Entity entity = ArmorPoserPlugin.Plugin.getServer().getEntity(uuid);
-		if (!name.isEmpty() && entity instanceof ArmorStand armorStand && (player.getLevel() >= 1 || player.getGameMode() == GameMode.CREATIVE)) {
+
+        if (!(entity instanceof ArmorStand armorStand)) {
+            return;
+        }
+
+        var event = new PlayerRenameArmorStandEvent(player, armorStand, name);
+        if (!event.callEvent()) {
+            return;
+        }
+
+		if (!name.isEmpty() && (player.getLevel() >= 1 || player.getGameMode() == GameMode.CREATIVE)) {
 			player.giveExpLevels(-1);
 			armorStand.customName(Component.text(name));
 		}

@@ -1,6 +1,7 @@
 package com.mrbysco.armorposer.handler;
 
 import com.mrbysco.armorposer.ArmorPoserPlugin;
+import com.mrbysco.armorposer.events.PlayerSwapArmorStandEvent;
 import io.netty.buffer.Unpooled;
 import net.minecraft.network.FriendlyByteBuf;
 import org.bukkit.entity.ArmorStand;
@@ -30,6 +31,12 @@ public class SwapHandler implements PluginMessageListener {
 		Action action = byteBuf.readEnum(Action.class);
 		Entity entity = ArmorPoserPlugin.Plugin.getServer().getEntity(uuid);
 		if (entity instanceof ArmorStand armorStand) {
+
+            var event = new PlayerSwapArmorStandEvent(player, armorStand, action);
+            if (!event.callEvent()) {
+                return;
+            }
+
 			switch (action) {
 				case SWAP_HANDS:
 					ItemStack offStack = armorStand.getItem(EquipmentSlot.OFF_HAND);
